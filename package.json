@@ -1,0 +1,23 @@
+{
+  "name": "stay-agency-saas",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Plateforme SaaS de reservation de logements journaliers pour agences immobilieres.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @stay/web",
+    "dev:api": "npm run dev --workspace @stay/api",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "prisma:generate": "npm run prisma:generate --workspace @stay/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace @stay/api",
+    "seed:admin": "npm run seed:admin --workspace @stay/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

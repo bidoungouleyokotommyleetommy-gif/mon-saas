@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: stay-agency-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run prisma:generate && npm run build --workspace @stay/api
+    startCommand: npm run start --workspace @stay/api
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEFAULT_COMMISSION_RATE
+        value: "0.15"
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

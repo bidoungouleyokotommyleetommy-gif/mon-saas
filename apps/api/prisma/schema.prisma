@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  TRAVELER
+  OWNER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING_OWNER_CONFIRMATION
+  OWNER_ACCEPTED
+  OWNER_REFUSED
+  CANCELLED
+  CONFIRMED_BY_TEAM
+  COMPLETED
+}
+
+enum PaymentStatus {
+  CASH_PENDING
+  CASH_COLLECTED
+  COMMISSION_DUE
+  COMMISSION_PAID
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         UserRole      @default(TRAVELER)
+  isPrimaryAdmin Boolean     @default(false)
+  agency       Agency?
+  bookings     Booking[]
+  favorites    Favorite[]
+  reviews      Review[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Agency {
+  id              String    @id @default(cuid())
+  name            String
+  legalName       String?
+  city            String
+  phone           String
+  status          String    @default("ACTIVE")
+  commissionRate  Decimal?
+  ownerId         String    @unique
+  owner           User      @relation(fields: [ownerId], references: [id])
+  listings        Listing[]
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Listing {
+  id             String         @id @default(cuid())
+  title          String
+  description    String
+  city           String
+  address        String
+  latitude       Float?
+  longitude      Float?
+  pricePerNight  Int
+  capacity       Int
+  bedrooms       Int
+  bathrooms      Int
+  amenities      String[]
+  isPublished    Boolean        @default(false)
+  agencyId       String
+  agency         Agency         @relation(fields: [agencyId], references: [id])
+  photos         Photo[]
+  availability   Availability[]
+  bookings       Booking[]
+  favorites      Favorite[]
+  reviews        Review[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([city, pricePerNight, capacity])
+}
+
+model Photo {
+  id          String   @id @default(cuid())
+  url         String
+  publicId    String?
+  alt         String?
+  sortOrder   Int      @default(0)
+  listingId   String
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Availability {
+  id        String   @id @default(cuid())
+  date      DateTime
+  isBlocked Boolean  @default(false)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, date])
+}
+
+model Booking {
+  id               String        @id @default(cuid())
+  checkIn          DateTime
+  checkOut         DateTime
+  guests           Int
+  nights           Int
+  totalAmount      Int
+  commissionRate   Decimal
+  commissionAmount Int
+  agencyPayout     Int
+  status           BookingStatus @default(PENDING_OWNER_CONFIRMATION)
+  paymentStatus    PaymentStatus @default(CASH_PENDING)
+  travelerId       String
+  traveler         User          @relation(fields: [travelerId], references: [id])
+  travelerWhatsapp String?
+  agencyId         String
+  agency           Agency        @relation(fields: [agencyId], references: [id])
+  listingId        String
+  listing          Listing       @relation(fields: [listingId], references: [id])
+  payment          Payment?
+  review           Review?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  provider      String
+  providerRef   String?
+  amount        Int
+  currency      String        @default("MAD")
+  status        PaymentStatus @default(CASH_PENDING)
+  bookingId     String        @unique
+  booking       Booking       @relation(fields: [bookingId], references: [id])
+  createdAt     DateTime      @default(now())
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id])
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model PlatformSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
