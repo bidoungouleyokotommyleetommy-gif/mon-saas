@@ -44,7 +44,7 @@ export const listings = [
 ];
 
 export const bookings = [
-  { id: "BK-2401", guest: "Nadia El Fassi", listing: "Villa Majorelle", status: "A accepter", total: 5400, commission: 540 },
-  { id: "BK-2402", guest: "Karim Ait", listing: "Maison ocean", status: "Payee", total: 2500, commission: 250 },
-  { id: "BK-2403", guest: "Sofia Martin", listing: "Loft premium", status: "Terminee", total: 1960, commission: 196 }
+  { id: "BK-2401", guest: "Nadia El Fassi", phone: "+212 6 11 22 33 44", listing: "Villa Majorelle", status: "A accepter", total: 5400, commission: 810 },
+  { id: "BK-2402", guest: "Karim Ait", phone: "+212 6 55 44 33 22", listing: "Maison ocean", status: "Acceptee", total: 2500, commission: 375 },
+  { id: "BK-2403", guest: "Sofia Martin", phone: "+33 6 10 20 30 40", listing: "Loft premium", status: "Terminee", total: 1960, commission: 294 }
 ];
